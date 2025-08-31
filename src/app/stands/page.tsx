@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Plane,
   Settings,
@@ -11,375 +11,50 @@ import {
   Map,
   X,
 } from "lucide-react";
-import MapVIew from "@/components/stands/MapVIew";
+// import MapView from "@/components/stands/MapView";
 import ListView from "@/components/stands/ListView";
 import { useThemeStore } from "@/store/theme-store";
-
-interface GateData {
-  id: string;
-  name: string;
-  terminal: string;
-  status: "available" | "occupied" | "turnaround" | "maintenance" | "conflict";
-  capacity: number;
-  aircraft?: {
-    flight: string;
-    type: string;
-    registration: string;
-    passengers: number;
-    eta?: string;
-    etd?: string;
-    progress: number;
-  };
-  nextAvailable?: string;
-  utilization: number;
-  position: { x: number; y: number };
-  category: "Contact Gates" | "Remote Stands";
-  standType: "Narrow-body" | "Wide-body";
-  bridge?: boolean;
-}
-
-const gatesData: GateData[] = [
-  // Contact Gates (A1-A8)
-  {
-    id: "A1",
-    name: "A1",
-    terminal: "A",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 70, y: 180 },
-    category: "Contact Gates",
-    standType: "Narrow-body",
-    bridge: true,
-  },
-  {
-    id: "A2",
-    name: "A2",
-    terminal: "A",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 140, y: 180 },
-    category: "Contact Gates",
-    standType: "Narrow-body",
-    bridge: true,
-  },
-  {
-    id: "A3",
-    name: "A3",
-    terminal: "A",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 210, y: 180 },
-    category: "Contact Gates",
-    standType: "Narrow-body",
-    bridge: true,
-  },
-  {
-    id: "A4",
-    name: "A4",
-    terminal: "A",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 280, y: 180 },
-    category: "Contact Gates",
-    standType: "Narrow-body",
-    bridge: true,
-  },
-  {
-    id: "A5",
-    name: "A5",
-    terminal: "A",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 350, y: 180 },
-    category: "Contact Gates",
-    standType: "Narrow-body",
-    bridge: true,
-  },
-  {
-    id: "A6",
-    name: "A6",
-    terminal: "A",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 420, y: 180 },
-    category: "Contact Gates",
-    standType: "Narrow-body",
-    bridge: true,
-  },
-  {
-    id: "A7",
-    name: "A7",
-    terminal: "A",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 490, y: 180 },
-    category: "Contact Gates",
-    standType: "Narrow-body",
-    bridge: true,
-  },
-  {
-    id: "A8",
-    name: "A8",
-    terminal: "A",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 560, y: 180 },
-    category: "Contact Gates",
-    standType: "Narrow-body",
-    bridge: true,
-  },
-
-  // Remote Stands (B1-B12, green section)
-  {
-    id: "B1",
-    name: "B1",
-    terminal: "B",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 70, y: 280 },
-    category: "Remote Stands",
-    standType: "Narrow-body",
-  },
-  {
-    id: "B2",
-    name: "B2",
-    terminal: "B",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 140, y: 280 },
-    category: "Remote Stands",
-    standType: "Narrow-body",
-  },
-  {
-    id: "B3",
-    name: "B3",
-    terminal: "B",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 210, y: 280 },
-    category: "Remote Stands",
-    standType: "Narrow-body",
-  },
-  {
-    id: "B4",
-    name: "B4",
-    terminal: "B",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 280, y: 280 },
-    category: "Remote Stands",
-    standType: "Narrow-body",
-  },
-  {
-    id: "B5",
-    name: "B5",
-    terminal: "B",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 350, y: 280 },
-    category: "Remote Stands",
-    standType: "Narrow-body",
-  },
-  {
-    id: "B6",
-    name: "B6",
-    terminal: "B",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 420, y: 280 },
-    category: "Remote Stands",
-    standType: "Narrow-body",
-  },
-  {
-    id: "B7",
-    name: "B7",
-    terminal: "B",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 70, y: 320 },
-    category: "Remote Stands",
-    standType: "Narrow-body",
-  },
-  {
-    id: "B8",
-    name: "B8",
-    terminal: "B",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 140, y: 320 },
-    category: "Remote Stands",
-    standType: "Narrow-body",
-  },
-  {
-    id: "B9",
-    name: "B9",
-    terminal: "B",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 210, y: 320 },
-    category: "Remote Stands",
-    standType: "Narrow-body",
-  },
-  {
-    id: "B10",
-    name: "B10",
-    terminal: "B",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 280, y: 320 },
-    category: "Remote Stands",
-    standType: "Narrow-body",
-  },
-  {
-    id: "B11",
-    name: "B11",
-    terminal: "B",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 350, y: 320 },
-    category: "Remote Stands",
-    standType: "Narrow-body",
-  },
-  {
-    id: "B12",
-    name: "B12",
-    terminal: "B",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 420, y: 320 },
-    category: "Remote Stands",
-    standType: "Narrow-body",
-  },
-
-  // Gates (G101-G103)
-  {
-    id: "G101",
-    name: "G101",
-    terminal: "G",
-    status: "available",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 100, y: 450 },
-    category: "Contact Gates",
-    standType: "Narrow-body",
-    bridge: true,
-  },
-  {
-    id: "G102",
-    name: "G102",
-    terminal: "G",
-    status: "occupied",
-    capacity: 300,
-    utilization: 85,
-    position: { x: 200, y: 450 },
-    category: "Contact Gates",
-    standType: "Wide-body",
-    bridge: true,
-    aircraft: {
-      flight: "LH441",
-      type: "A330",
-      registration: "D-AIUE",
-      passengers: 250,
-      etd: "14:30",
-      progress: 75,
-    },
-  },
-  {
-    id: "G103",
-    name: "G103",
-    terminal: "G",
-    status: "available",
-    capacity: 300,
-    utilization: 0,
-    position: { x: 300, y: 450 },
-    category: "Contact Gates",
-    standType: "Wide-body",
-    bridge: true,
-  },
-
-  // Remote Stands (S201, S202)
-  {
-    id: "S201",
-    name: "S201",
-    terminal: "S",
-    status: "maintenance",
-    capacity: 180,
-    utilization: 0,
-    position: { x: 100, y: 520 },
-    category: "Remote Stands",
-    standType: "Narrow-body",
-  },
-  {
-    id: "S202",
-    name: "S202",
-    terminal: "S",
-    status: "available",
-    capacity: 300,
-    utilization: 0,
-    position: { x: 200, y: 520 },
-    category: "Remote Stands",
-    standType: "Wide-body",
-  },
-];
-
-const aircraftQueue = [
-  {
-    id: "SV1903",
-    aircraft: "A320",
-    size: "Size C",
-    reg: "LHR-DXB",
-    time: "14:25",
-    status: "EARLY",
-    capabilities: ["bridge", "gpu", "pca"],
-  },
-  {
-    id: "XY1521",
-    aircraft: "B777-300ER",
-    size: "Size E",
-    reg: "DXB-JFK",
-    time: "16:15",
-    status: "DELAYED",
-    capabilities: ["bridge", "gpu", "pca", "wide-body"],
-  },
-  {
-    id: "F38901",
-    aircraft: "A330-300",
-    size: "Size D",
-    reg: "DXB-DUB",
-    time: "18:30",
-    status: "ONTIME",
-    capabilities: ["bridge", "gpu", "pca"],
-  },
-];
+import {
+  generateGatesData,
+  generateAircraftQueue,
+  type GateData,
+  type AircraftQueueItem,
+} from "@/mockData/stands/gatesData";
+import MapView from "@/components/stands/MapVIew";
 
 export default function StandsPage() {
   const { theme } = useThemeStore();
-  const [selectedGate, setSelectedGate] = useState<GateData | null>(
-    gatesData.find((g) => g.id === "S201") || null
-  );
+  const [gatesData, setGatesData] = useState<GateData[]>([]);
+  const [aircraftQueue, setAircraftQueue] = useState<AircraftQueueItem[]>([]);
+  const [selectedGate, setSelectedGate] = useState<GateData | null>(null);
   const [viewMode, setViewMode] = useState<"map" | "list">("map");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    // Initial load
+    const initialGates = generateGatesData();
+    setGatesData(initialGates);
+    setAircraftQueue(generateAircraftQueue());
+    setSelectedGate(initialGates.find((g) => g.id === "S201") || null);
+
+    // Update every 3 seconds
+    const interval = setInterval(() => {
+      const updatedGates = generateGatesData();
+      setGatesData(updatedGates);
+      setAircraftQueue(generateAircraftQueue());
+
+      // Update selected gate if it exists
+      if (selectedGate) {
+        const updatedSelectedGate = updatedGates.find(
+          (g) => g.id === selectedGate.id
+        );
+        setSelectedGate(updatedSelectedGate || null);
+      }
+    }, 10000);
+
+    return () => clearInterval(interval);
+  }, [selectedGate?.id]);
 
   const filteredGates = gatesData.filter((gate) => {
     const matchesStatus =
@@ -391,7 +66,7 @@ export default function StandsPage() {
     return matchesStatus && matchesSearch;
   });
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (status: string): string => {
     switch (status) {
       case "available":
         return "bg-green-500";
@@ -408,7 +83,7 @@ export default function StandsPage() {
     }
   };
 
-  const getCategoryColor = (category: string) => {
+  const getCategoryColor = (category: string): string => {
     return category === "Contact Gates"
       ? theme === "light"
         ? "bg-blue-100 border-blue-200"
@@ -536,7 +211,6 @@ export default function StandsPage() {
                 <option value="maintenance">Maintenance</option>
               </select>
 
-              {/* Custom Arrow */}
               <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
                 <svg
                   className={`w-4 h-4 ${
@@ -654,14 +328,12 @@ export default function StandsPage() {
           </div>
 
           {viewMode === "map" ? (
-            /* Map View */
-            <MapVIew selectedGate={selectedGate} />
+            <MapView selectedGate={selectedGate} gatesData={filteredGates} />
           ) : (
-            /* List View */
             <ListView
               selectedGate={selectedGate}
               setSelectedGate={setSelectedGate}
-              gatesData={gatesData}
+              gatesData={filteredGates}
             />
           )}
         </div>
@@ -700,7 +372,7 @@ export default function StandsPage() {
                   theme === "light" ? "text-gray-900" : "text-slate-100"
                 }`}
               >
-                3
+                {aircraftQueue.length}
               </span>
             </div>
 
@@ -708,7 +380,7 @@ export default function StandsPage() {
               {aircraftQueue.map((aircraft) => (
                 <div
                   key={aircraft.id}
-                  className={`p-3 rounded transition-colors ${
+                  className={`p-3 rounded transition-all duration-300 hover:scale-105 ${
                     theme === "light"
                       ? "bg-gray-50 text-gray-900"
                       : "bg-slate-700 text-slate-100"
@@ -755,7 +427,7 @@ export default function StandsPage() {
                   >
                     ⏰ {aircraft.time}
                   </div>
-                  <div className="flex space-x-1">
+                  <div className="flex flex-wrap gap-1">
                     {aircraft.capabilities.map((cap) => (
                       <span
                         key={cap}
@@ -819,9 +491,21 @@ export default function StandsPage() {
                   </span>
                   <span
                     className={`px-2 py-1 text-xs rounded font-medium ${
-                      theme === "light"
-                        ? "bg-purple-100 text-purple-800"
-                        : "bg-purple-900/30 text-purple-300"
+                      selectedGate.status === "available"
+                        ? theme === "light"
+                          ? "bg-green-100 text-green-800"
+                          : "bg-green-900/30 text-green-300"
+                        : selectedGate.status === "occupied"
+                        ? theme === "light"
+                          ? "bg-blue-100 text-blue-800"
+                          : "bg-blue-900/30 text-blue-300"
+                        : selectedGate.status === "maintenance"
+                        ? theme === "light"
+                          ? "bg-purple-100 text-purple-800"
+                          : "bg-purple-900/30 text-purple-300"
+                        : theme === "light"
+                        ? "bg-yellow-100 text-yellow-800"
+                        : "bg-yellow-900/30 text-yellow-300"
                     }`}
                   >
                     {selectedGate.status}
@@ -842,7 +526,9 @@ export default function StandsPage() {
                         theme === "light" ? "text-gray-900" : "text-slate-100"
                       }`}
                     >
-                      Remote Stand
+                      {selectedGate.category === "Contact Gates"
+                        ? "Contact Gate"
+                        : "Remote Stand"}
                     </div>
                   </div>
                   <div>
@@ -874,10 +560,46 @@ export default function StandsPage() {
                         theme === "light" ? "text-gray-900" : "text-slate-100"
                       }`}
                     >
-                      Tomorrow
+                      {selectedGate.nextAvailable || "Now"}
                     </div>
                   </div>
                 </div>
+
+                {selectedGate.aircraft && (
+                  <div>
+                    <span
+                      className={`text-sm ${
+                        theme === "light" ? "text-gray-600" : "text-slate-400"
+                      }`}
+                    >
+                      Current Aircraft:
+                    </span>
+                    <div className="mt-1">
+                      <div
+                        className={`font-medium ${
+                          theme === "light" ? "text-gray-900" : "text-slate-100"
+                        }`}
+                      >
+                        {selectedGate.aircraft.flight} (
+                        {selectedGate.aircraft.type})
+                      </div>
+                      <div
+                        className={`text-sm ${
+                          theme === "light" ? "text-gray-600" : "text-slate-400"
+                        }`}
+                      >
+                        ETD: {selectedGate.aircraft.etd}
+                      </div>
+                      <div
+                        className={`text-sm ${
+                          theme === "light" ? "text-gray-600" : "text-slate-400"
+                        }`}
+                      >
+                        Progress: {selectedGate.aircraft.progress}%
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 <div>
                   <span
@@ -887,7 +609,18 @@ export default function StandsPage() {
                   >
                     Capabilities:
                   </span>
-                  <div className="flex space-x-1 mt-1">
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {selectedGate.bridge && (
+                      <span
+                        className={`px-2 py-1 text-xs rounded ${
+                          theme === "light"
+                            ? "bg-gray-100 text-gray-700"
+                            : "bg-slate-600 text-slate-300"
+                        }`}
+                      >
+                        bridge
+                      </span>
+                    )}
                     <span
                       className={`px-2 py-1 text-xs rounded ${
                         theme === "light"
@@ -908,6 +641,43 @@ export default function StandsPage() {
                     </span>
                   </div>
                 </div>
+
+                {selectedGate.utilization > 0 && (
+                  <div>
+                    <span
+                      className={`text-sm ${
+                        theme === "light" ? "text-gray-600" : "text-slate-400"
+                      }`}
+                    >
+                      Utilization:
+                    </span>
+                    <div className="mt-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <span
+                          className={`text-sm ${
+                            theme === "light"
+                              ? "text-gray-900"
+                              : "text-slate-100"
+                          }`}
+                        >
+                          {selectedGate.utilization}%
+                        </span>
+                      </div>
+                      <div
+                        className={`w-full rounded-full h-2 ${
+                          theme === "light" ? "bg-gray-200" : "bg-slate-600"
+                        }`}
+                      >
+                        <div
+                          className={`h-2 rounded-full transition-all duration-1000 ${
+                            theme === "light" ? "bg-blue-500" : "bg-blue-400"
+                          }`}
+                          style={{ width: `${selectedGate.utilization}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}

@@ -1,8 +1,25 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useThemeStore } from "@/store/theme-store";
+import {
+  generateResourceUtilization,
+  type Resource,
+} from "@/mockData/dashboard/resourceUtilization";
 
-const ResourceUtilization = () => {
+const ResourceUtilization: React.FC = () => {
   const { theme } = useThemeStore();
+  const [resources, setResources] = useState<Resource[]>([]);
+
+  useEffect(() => {
+    // Initial load
+    setResources(generateResourceUtilization());
+
+    // Update every 5 seconds
+    const interval = setInterval(() => {
+      setResources(generateResourceUtilization());
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div
@@ -38,190 +55,56 @@ const ResourceUtilization = () => {
       </div>
 
       <div className="space-y-6">
-        {/* Gates & Stands */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
+        {resources.map((resource: Resource) => (
+          <div key={resource.id} className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <span
+                  className={`font-medium transition-colors ${
+                    theme === "light" ? "text-slate-900" : "text-slate-100"
+                  }`}
+                >
+                  {resource.name}
+                </span>
+                <span
+                  className={`text-sm ml-2 transition-colors ${
+                    theme === "light" ? "text-slate-500" : "text-slate-400"
+                  }`}
+                >
+                  {resource.current}/{resource.total}
+                </span>
+                {resource.hasConflict && (
+                  <span
+                    className={`text-white text-xs px-2 py-1 rounded ml-3 ${
+                      theme === "light" ? "bg-red-600" : "bg-red-500"
+                    }`}
+                  >
+                    1 conflict
+                  </span>
+                )}
+              </div>
               <span
-                className={`font-medium transition-colors ${
+                className={`font-semibold transition-colors ${
                   theme === "light" ? "text-slate-900" : "text-slate-100"
                 }`}
               >
-                Gates & Stands
-              </span>
-              <span
-                className={`text-sm ml-2 transition-colors ${
-                  theme === "light" ? "text-slate-500" : "text-slate-400"
-                }`}
-              >
-                38/42
-              </span>
-              <span
-                className={`text-white text-xs px-2 py-1 rounded ml-3 ${
-                  theme === "light" ? "bg-red-600" : "bg-red-500"
-                }`}
-              >
-                1 conflict
+                {resource.utilization}%
               </span>
             </div>
-            <span
-              className={`font-semibold transition-colors ${
-                theme === "light" ? "text-slate-900" : "text-slate-100"
+            <div
+              className={`w-full rounded-full h-3 transition-colors ${
+                theme === "light" ? "bg-slate-200" : "bg-slate-600"
               }`}
             >
-              90%
-            </span>
-          </div>
-          <div
-            className={`w-full rounded-full h-3 transition-colors ${
-              theme === "light" ? "bg-slate-200" : "bg-slate-600"
-            }`}
-          >
-            <div
-              className={`h-3 rounded-full transition-colors ${
-                theme === "light" ? "bg-slate-600" : "bg-slate-300"
-              }`}
-              style={{ width: "90%" }}
-            ></div>
-          </div>
-        </div>
-
-        {/* Ground Crew */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <span
-                className={`font-medium transition-colors ${
-                  theme === "light" ? "text-slate-900" : "text-slate-100"
+              <div
+                className={`h-3 rounded-full transition-all duration-1000 ease-out ${
+                  theme === "light" ? "bg-slate-600" : "bg-slate-300"
                 }`}
-              >
-                Ground Crew
-              </span>
-              <span
-                className={`text-sm ml-2 transition-colors ${
-                  theme === "light" ? "text-slate-500" : "text-slate-400"
-                }`}
-              >
-                142/156
-              </span>
-              <span
-                className={`text-white text-xs px-2 py-1 rounded ml-3 ${
-                  theme === "light" ? "bg-red-600" : "bg-red-500"
-                }`}
-              >
-                1 conflict
-              </span>
+                style={{ width: `${resource.utilization}%` }}
+              ></div>
             </div>
-            <span
-              className={`font-semibold transition-colors ${
-                theme === "light" ? "text-slate-900" : "text-slate-100"
-              }`}
-            >
-              91%
-            </span>
           </div>
-          <div
-            className={`w-full rounded-full h-3 transition-colors ${
-              theme === "light" ? "bg-slate-200" : "bg-slate-600"
-            }`}
-          >
-            <div
-              className={`h-3 rounded-full transition-colors ${
-                theme === "light" ? "bg-slate-600" : "bg-slate-300"
-              }`}
-              style={{ width: "91%" }}
-            ></div>
-          </div>
-        </div>
-
-        {/* GSE Units */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <span
-                className={`font-medium transition-colors ${
-                  theme === "light" ? "text-slate-900" : "text-slate-100"
-                }`}
-              >
-                GSE Units
-              </span>
-              <span
-                className={`text-sm ml-2 transition-colors ${
-                  theme === "light" ? "text-slate-500" : "text-slate-400"
-                }`}
-              >
-                79/87
-              </span>
-              <span
-                className={`text-white text-xs px-2 py-1 rounded ml-3 ${
-                  theme === "light" ? "bg-red-600" : "bg-red-500"
-                }`}
-              >
-                1 conflict
-              </span>
-            </div>
-            <span
-              className={`font-semibold transition-colors ${
-                theme === "light" ? "text-slate-900" : "text-slate-100"
-              }`}
-            >
-              91%
-            </span>
-          </div>
-          <div
-            className={`w-full rounded-full h-3 transition-colors ${
-              theme === "light" ? "bg-slate-200" : "bg-slate-600"
-            }`}
-          >
-            <div
-              className={`h-3 rounded-full transition-colors ${
-                theme === "light" ? "bg-slate-600" : "bg-slate-300"
-              }`}
-              style={{ width: "91%" }}
-            ></div>
-          </div>
-        </div>
-
-        {/* Maintenance Bays */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <span
-                className={`font-medium transition-colors ${
-                  theme === "light" ? "text-slate-900" : "text-slate-100"
-                }`}
-              >
-                Maintenance Bays
-              </span>
-              <span
-                className={`text-sm ml-2 transition-colors ${
-                  theme === "light" ? "text-slate-500" : "text-slate-400"
-                }`}
-              >
-                6/8
-              </span>
-            </div>
-            <span
-              className={`font-semibold transition-colors ${
-                theme === "light" ? "text-slate-900" : "text-slate-100"
-              }`}
-            >
-              75%
-            </span>
-          </div>
-          <div
-            className={`w-full rounded-full h-3 transition-colors ${
-              theme === "light" ? "bg-slate-200" : "bg-slate-600"
-            }`}
-          >
-            <div
-              className={`h-3 rounded-full transition-colors ${
-                theme === "light" ? "bg-slate-600" : "bg-slate-300"
-              }`}
-              style={{ width: "75%" }}
-            ></div>
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );

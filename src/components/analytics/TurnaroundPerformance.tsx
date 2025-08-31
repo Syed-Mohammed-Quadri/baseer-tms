@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   AreaChart,
   Area,
@@ -12,80 +12,41 @@ import {
   Tooltip,
 } from "recharts";
 import { useThemeStore } from "@/store/theme-store";
+import {
+  generateTurnaroundData,
+  generateResourceAllocationData,
+  type TurnaroundDataPoint,
+  type ResourceAllocationData,
+} from "@/mockData/analytics/turnaroundData";
 
-const TurnaroundPerformance = () => {
+const TurnaroundPerformance: React.FC = () => {
   const { theme } = useThemeStore();
+  const [turnaroundData, setTurnaroundData] = useState<TurnaroundDataPoint[]>(
+    []
+  );
+  const [resourceAllocationData, setResourceAllocationData] = useState<
+    ResourceAllocationData[]
+  >([]);
 
-  // Data for the turnaround time performance chart
-  const turnaroundData = [
-    { time: "00:00", value: 165 },
-    { time: "01:00", value: 120 },
-    { time: "02:00", value: 110 },
-    { time: "03:00", value: 115 },
-    { time: "04:00", value: 125 },
-    { time: "05:00", value: 140 },
-    { time: "06:00", value: 190 },
-    { time: "07:00", value: 185 },
-    { time: "08:00", value: 120 },
-    { time: "09:00", value: 140 },
-    { time: "10:00", value: 95 },
-    { time: "11:00", value: 85 },
-    { time: "12:00", value: 100 },
-    { time: "13:00", value: 180 },
-    { time: "14:00", value: 175 },
-    { time: "15:00", value: 190 },
-    { time: "16:00", value: 195 },
-    { time: "17:00", value: 110 },
-    { time: "18:00", value: 160 },
-    { time: "19:00", value: 140 },
-    { time: "20:00", value: 180 },
-    { time: "21:00", value: 185 },
-    { time: "22:00", value: 170 },
-    { time: "23:00", value: 160 },
-  ];
+  useEffect(() => {
+    // Initial load
+    setTurnaroundData(generateTurnaroundData());
+    setResourceAllocationData(generateResourceAllocationData());
 
-  // Data for resource allocation by type
-  const resourceAllocationData = [
-    {
-      name: "Contact Stands",
-      Confirmed: 6,
-      Planned: 5,
-      Delayed: 1,
-      Maintenance: 1,
-      Completed: 10,
-    },
-    {
-      name: "Remote Stands",
-      Confirmed: 2,
-      Planned: 3,
-      Delayed: 1,
-      Maintenance: 0,
-      Completed: 4,
-    },
-    {
-      name: "Gates",
-      Confirmed: 4,
-      Planned: 2,
-      Delayed: 0,
-      Maintenance: 0,
-      Completed: 6,
-    },
-    {
-      name: "Counters",
-      Confirmed: 1,
-      Planned: 1,
-      Delayed: 0,
-      Maintenance: 0,
-      Completed: 3,
-    },
-  ];
+    // Update every 3 seconds
+    const interval = setInterval(() => {
+      setTurnaroundData(generateTurnaroundData());
+      setResourceAllocationData(generateResourceAllocationData());
+    }, 5000);
 
-  // Theme-aware colors
+    return () => clearInterval(interval);
+  }, []);
+
   // Theme-aware colors
   const textColor = theme === "light" ? "#666" : "#94a3b8";
   const gridColor = theme === "light" ? "#f0f0f0" : "#334155";
-  const areaStroke = theme === "light" ? "#9ca3af" : "#3b82f6"; // Blue stroke for dark theme
-  const areaFill = theme === "light" ? "#9ca3af" : "#3b82f6"; // Blue fill for dark theme
+  const areaStroke = theme === "light" ? "#9ca3af" : "#3b82f6";
+  const areaFill = theme === "light" ? "#9ca3af" : "#3b82f6";
 
   return (
     <div className="space-y-8">
@@ -210,4 +171,4 @@ const TurnaroundPerformance = () => {
   );
 };
 
-export default TurnaroundPerformance;
+export default React.memo(TurnaroundPerformance);

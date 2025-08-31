@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   BarChart,
   Bar,
@@ -9,22 +9,31 @@ import {
   Tooltip,
 } from "recharts";
 import { useThemeStore } from "@/store/theme-store";
+import {
+  generateResourceUtilizationData,
+  type ResourceData,
+} from "@/mockData/analytics/resourceUtilizationData";
 
-const ResourceUtilization = () => {
+const ResourceUtilization: React.FC = () => {
   const { theme } = useThemeStore();
+  const [resourceData, setResourceData] = useState<ResourceData[]>([]);
 
-  // Data for the main bar chart
-  const resourceData = [
-    { name: "Gates", value: 42, active: 12 },
-    { name: "Contact Stands", value: 33, active: 24 },
-    { name: "Remote Stands", value: 30, active: 10 },
-    { name: "Counters", value: 60, active: 5 },
-  ];
+  useEffect(() => {
+    // Initial load
+    setResourceData(generateResourceUtilizationData());
+
+    // Update every 3 seconds
+    const interval = setInterval(() => {
+      setResourceData(generateResourceUtilizationData());
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   // Theme-aware colors
   const textColor = theme === "light" ? "#9ca3af" : "#94a3b8";
   const gridColor = theme === "light" ? "#f0f0f0" : "#334155";
-  const barFill = theme === "light" ? "#1f2937" : "#3b82f6"; // Blue bars for dark theme
+  const barFill = theme === "light" ? "#1f2937" : "#3b82f6";
 
   return (
     <div className="space-y-8">
@@ -54,7 +63,7 @@ const ResourceUtilization = () => {
                 tick={{ fontSize: 12, fill: textColor }}
               />
               <YAxis
-                domain={[0, 60]}
+                domain={[0, 70]}
                 axisLine={false}
                 tickLine={false}
                 tick={{ fontSize: 12, fill: textColor }}
@@ -85,10 +94,10 @@ const ResourceUtilization = () => {
 
       {/* Resource Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {resourceData.map((resource) => (
+        {resourceData.map((resource: ResourceData) => (
           <div
             key={resource.name}
-            className={`p-6 rounded-lg border transition-colors ${
+            className={`p-6 rounded-lg border transition-all duration-300 hover:scale-105 ${
               theme === "light"
                 ? "bg-white border-gray-200"
                 : "bg-slate-800 border-slate-700"
@@ -112,7 +121,6 @@ const ResourceUtilization = () => {
             </div>
 
             {/* Progress Bar */}
-            {/* Progress Bar */}
             <div className="mb-4">
               <div
                 className={`w-full rounded-full h-2 transition-colors ${
@@ -120,7 +128,7 @@ const ResourceUtilization = () => {
                 }`}
               >
                 <div
-                  className={`h-2 rounded-full transition-all duration-300 ${
+                  className={`h-2 rounded-full transition-all duration-1000 ease-out ${
                     theme === "light" ? "bg-gray-800" : "bg-blue-500"
                   }`}
                   style={{ width: `${resource.value}%` }}

@@ -1,32 +1,55 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Settings, BarChart3, TrendingUp, RefreshCw } from "lucide-react";
 import { useThemeStore } from "@/store/theme-store";
+import { generateSimpleKPIs } from "@/mockData/rules/ruleEngineKPIs";
+// import { generateSimpleKPIs } from "@/mockData/rules/ruleEngineKPIs";
 
 const RuleConfigurationEngine = () => {
   const { theme } = useThemeStore();
+  const [kpiData, setKpiData] = useState({
+    activeRules: 12,
+    strategies: 3,
+    efficiency: "94.7%",
+    pending: 5,
+  });
+
+  // Update KPI data every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const newData = generateSimpleKPIs();
+      setKpiData({
+        activeRules: newData.activeRules,
+        strategies: newData.strategies,
+        efficiency: `${newData.efficiency}%`,
+        pending: newData.pending,
+      });
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const stats = [
     {
       title: "Active Rules",
-      value: "12",
+      value: kpiData.activeRules.toString(),
       icon: Settings,
       iconColor: theme === "light" ? "text-gray-600" : "text-slate-400",
     },
     {
       title: "Strategies",
-      value: "3",
+      value: kpiData.strategies.toString(),
       icon: BarChart3,
       iconColor: theme === "light" ? "text-blue-600" : "text-blue-400",
     },
     {
       title: "Efficiency",
-      value: "94.7%",
+      value: kpiData.efficiency,
       icon: TrendingUp,
       iconColor: theme === "light" ? "text-green-600" : "text-green-400",
     },
     {
       title: "Pending",
-      value: "5",
+      value: kpiData.pending.toString(),
       icon: RefreshCw,
       iconColor: theme === "light" ? "text-red-600" : "text-red-400",
     },
@@ -91,7 +114,7 @@ const RuleConfigurationEngine = () => {
                   {stat.title}
                 </p>
                 <p
-                  className={`text-3xl font-bold ${
+                  className={`text-3xl font-bold transition-all duration-300 ${
                     theme === "light" ? "text-gray-900" : "text-slate-100"
                   }`}
                 >

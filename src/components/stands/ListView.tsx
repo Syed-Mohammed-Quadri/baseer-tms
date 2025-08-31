@@ -1,38 +1,18 @@
 import { Plane } from "lucide-react";
 import React from "react";
 import { useThemeStore } from "@/store/theme-store";
+import { type GateData } from "@/mockData/stands/gatesData";
 
-interface GateData {
-  id: string;
-  name: string;
-  terminal: string;
-  status: "available" | "occupied" | "turnaround" | "maintenance" | "conflict";
-  capacity: number;
-  aircraft?: {
-    flight: string;
-    type: string;
-    registration: string;
-    passengers: number;
-    eta?: string;
-    etd?: string;
-    progress: number;
-  };
-  nextAvailable?: string;
-  utilization: number;
-  position: { x: number; y: number };
-  category: "Contact Gates" | "Remote Stands";
-  standType: "Narrow-body" | "Wide-body";
-  bridge?: boolean;
+interface ListViewProps {
+  selectedGate: GateData | null;
+  setSelectedGate: React.Dispatch<React.SetStateAction<GateData | null>>;
+  gatesData: GateData[];
 }
 
-const ListView = ({
+const ListView: React.FC<ListViewProps> = ({
   selectedGate,
   setSelectedGate,
   gatesData,
-}: {
-  selectedGate: GateData | null;
-  gatesData: GateData[];
-  setSelectedGate: React.Dispatch<React.SetStateAction<GateData | null>>;
 }) => {
   const { theme } = useThemeStore();
 
@@ -46,37 +26,10 @@ const ListView = ({
         }`}
       >
         <div className="space-y-1">
-          {[
-            {
-              id: "G101",
-              type: "Narrow-body • Bridge",
-              status: "available",
-            },
-            {
-              id: "G102",
-              type: "Wide-body • Bridge",
-              status: "occupied",
-              utilization: "85%",
-            },
-            {
-              id: "G103",
-              type: "Wide-body • Bridge",
-              status: "available",
-            },
-            {
-              id: "S201",
-              type: "Narrow-body • Remote",
-              status: "maintenance",
-            },
-            {
-              id: "S202",
-              type: "Wide-body • Remote",
-              status: "available",
-            },
-          ].map((stand) => (
+          {gatesData.map((stand) => (
             <div
               key={stand.id}
-              className={`flex items-center justify-between p-4 cursor-pointer transition-colors ${
+              className={`flex items-center justify-between p-4 cursor-pointer transition-all duration-200 hover:scale-102 ${
                 selectedGate?.id === stand.id
                   ? theme === "light"
                     ? "bg-blue-50 border-l-4 border-blue-500"
@@ -85,11 +38,7 @@ const ListView = ({
                   ? "hover:bg-gray-50"
                   : "hover:bg-slate-700"
               }`}
-              onClick={() =>
-                setSelectedGate(
-                  gatesData.find((g) => g.id === stand.id) || null
-                )
-              }
+              onClick={() => setSelectedGate(stand)}
             >
               <div className="flex items-center">
                 <div
@@ -116,18 +65,27 @@ const ListView = ({
                       theme === "light" ? "text-gray-600" : "text-slate-400"
                     }`}
                   >
-                    {stand.type}
+                    {stand.standType} • {stand.bridge ? "Bridge" : "Remote"}
                   </div>
+                  {stand.aircraft && (
+                    <div
+                      className={`text-xs ${
+                        theme === "light" ? "text-gray-500" : "text-slate-500"
+                      }`}
+                    >
+                      {stand.aircraft.flight} ({stand.aircraft.type})
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="flex items-center space-x-3">
-                {stand.utilization && (
+                {stand.utilization > 0 && (
                   <span
                     className={`text-sm ${
                       theme === "light" ? "text-gray-700" : "text-slate-300"
                     }`}
                   >
-                    {stand.utilization}
+                    {stand.utilization}%
                   </span>
                 )}
                 <span
@@ -140,9 +98,13 @@ const ListView = ({
                       ? theme === "light"
                         ? "bg-blue-100 text-blue-800"
                         : "bg-blue-900/30 text-blue-300"
+                      : stand.status === "maintenance"
+                      ? theme === "light"
+                        ? "bg-purple-100 text-purple-800"
+                        : "bg-purple-900/30 text-purple-300"
                       : theme === "light"
-                      ? "bg-purple-100 text-purple-800"
-                      : "bg-purple-900/30 text-purple-300"
+                      ? "bg-yellow-100 text-yellow-800"
+                      : "bg-yellow-900/30 text-yellow-300"
                   }`}
                 >
                   {stand.status}

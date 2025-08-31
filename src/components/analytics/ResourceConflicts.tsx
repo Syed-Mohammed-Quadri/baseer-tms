@@ -139,4 +139,4 @@ const ResourceConflicts = () => {
   );
 };
 
-export default ResourceConflicts;
+export default React.memo(ResourceConflicts);

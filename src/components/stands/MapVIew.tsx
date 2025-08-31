@@ -1,32 +1,37 @@
 import { Settings } from "lucide-react";
 import React from "react";
 import { useThemeStore } from "@/store/theme-store";
+import { type GateData } from "@/mockData/stands/gatesData";
 
-interface GateData {
-  id: string;
-  name: string;
-  terminal: string;
-  status: "available" | "occupied" | "turnaround" | "maintenance" | "conflict";
-  capacity: number;
-  aircraft?: {
-    flight: string;
-    type: string;
-    registration: string;
-    passengers: number;
-    eta?: string;
-    etd?: string;
-    progress: number;
-  };
-  nextAvailable?: string;
-  utilization: number;
-  position: { x: number; y: number };
-  category: "Contact Gates" | "Remote Stands";
-  standType: "Narrow-body" | "Wide-body";
-  bridge?: boolean;
+interface MapViewProps {
+  selectedGate: GateData | null;
+  gatesData: GateData[];
 }
 
-const MapView = ({ selectedGate }: { selectedGate: GateData | null }) => {
+const MapView: React.FC<MapViewProps> = ({ selectedGate, gatesData }) => {
   const { theme } = useThemeStore();
+
+  const getStandColor = (gate: GateData): string => {
+    switch (gate.status) {
+      case "available":
+        return theme === "light" ? "bg-green-500" : "bg-green-600";
+      case "occupied":
+        return theme === "light" ? "bg-blue-500" : "bg-blue-600";
+      case "turnaround":
+        return theme === "light" ? "bg-yellow-500" : "bg-yellow-600";
+      case "maintenance":
+        return theme === "light" ? "bg-purple-500" : "bg-purple-600";
+      case "conflict":
+        return theme === "light" ? "bg-red-500" : "bg-red-600";
+      default:
+        return theme === "light" ? "bg-gray-500" : "bg-gray-600";
+    }
+  };
+
+  const totalStands = gatesData.length;
+  const occupiedStands = gatesData.filter(
+    (g) => g.status === "occupied"
+  ).length;
 
   return (
     <div className="p-6">
@@ -67,16 +72,22 @@ const MapView = ({ selectedGate }: { selectedGate: GateData | null }) => {
 
         {/* Contact Gates A1-A8 */}
         <div className="absolute top-30 left-6 right-6 flex justify-between px-4 z-20">
-          {["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"].map((gate) => (
-            <div
-              key={gate}
-              className={`w-12 h-12 rounded flex items-center justify-center text-white text-xs font-medium ${
-                theme === "light" ? "bg-blue-500" : "bg-blue-600"
-              }`}
-            >
-              {gate}
-            </div>
-          ))}
+          {gatesData
+            .filter((gate) => gate.name.startsWith("A"))
+            .slice(0, 8)
+            .map((gate) => (
+              <div
+                key={gate.id}
+                className={`w-12 h-12 rounded flex items-center justify-center text-white text-xs font-medium cursor-pointer hover:scale-110 transition-transform ${getStandColor(
+                  gate
+                )} ${selectedGate?.id === gate.id ? "ring-2 ring-white" : ""}`}
+                title={`${gate.name} - ${gate.status} ${
+                  gate.aircraft ? `(${gate.aircraft.flight})` : ""
+                }`}
+              >
+                {gate.name}
+              </div>
+            ))}
         </div>
 
         {/* Apron B - Remote Stands (Green) */}
@@ -103,28 +114,44 @@ const MapView = ({ selectedGate }: { selectedGate: GateData | null }) => {
 
           {/* Remote Stands Grid */}
           <div className="p-4 grid grid-cols-6 gap-4">
-            {["B1", "B2", "B3", "B4", "B5", "B6"].map((stand) => (
-              <div
-                key={stand}
-                className={`w-12 h-12 rounded flex items-center justify-center text-white text-xs font-medium ${
-                  theme === "light" ? "bg-green-500" : "bg-green-600"
-                }`}
-              >
-                {stand}
-              </div>
-            ))}
+            {gatesData
+              .filter((gate) => gate.name.startsWith("B"))
+              .slice(0, 6)
+              .map((gate) => (
+                <div
+                  key={gate.id}
+                  className={`w-12 h-12 rounded flex items-center justify-center text-white text-xs font-medium cursor-pointer hover:scale-110 transition-transform ${getStandColor(
+                    gate
+                  )} ${
+                    selectedGate?.id === gate.id ? "ring-2 ring-white" : ""
+                  }`}
+                  title={`${gate.name} - ${gate.status} ${
+                    gate.aircraft ? `(${gate.aircraft.flight})` : ""
+                  }`}
+                >
+                  {gate.name}
+                </div>
+              ))}
           </div>
           <div className="px-4 grid grid-cols-6 gap-4">
-            {["B7", "B8", "B9", "B10", "B11", "B12"].map((stand) => (
-              <div
-                key={stand}
-                className={`w-12 h-12 rounded flex items-center justify-center text-white text-xs font-medium ${
-                  theme === "light" ? "bg-green-500" : "bg-green-600"
-                }`}
-              >
-                {stand}
-              </div>
-            ))}
+            {gatesData
+              .filter((gate) => gate.name.startsWith("B"))
+              .slice(6, 12)
+              .map((gate) => (
+                <div
+                  key={gate.id}
+                  className={`w-12 h-12 rounded flex items-center justify-center text-white text-xs font-medium cursor-pointer hover:scale-110 transition-transform ${getStandColor(
+                    gate
+                  )} ${
+                    selectedGate?.id === gate.id ? "ring-2 ring-white" : ""
+                  }`}
+                  title={`${gate.name} - ${gate.status} ${
+                    gate.aircraft ? `(${gate.aircraft.flight})` : ""
+                  }`}
+                >
+                  {gate.name}
+                </div>
+              ))}
           </div>
         </div>
 
@@ -143,7 +170,7 @@ const MapView = ({ selectedGate }: { selectedGate: GateData | null }) => {
                   theme === "light" ? "bg-purple-800" : "bg-purple-900"
                 }`}
               >
-                maintenance
+                {selectedGate.status}
               </span>
             </div>
           </div>
@@ -157,7 +184,7 @@ const MapView = ({ selectedGate }: { selectedGate: GateData | null }) => {
               : "bg-yellow-500 text-gray-900"
           }`}
         >
-          Drop on a stand to assign Aircraft: F38901
+          Drop on a stand to assign Aircraft
         </div>
 
         {/* Runway */}
@@ -187,54 +214,44 @@ const MapView = ({ selectedGate }: { selectedGate: GateData | null }) => {
           </div>
           <div className="space-y-1">
             <div className="flex items-center">
-              <div className="w-3 h-3 bg-blue-500 rounded mr-2"></div>
-              <p
-                className={`${
-                  theme === "light" ? "text-gray-900" : "text-slate-100"
-                }`}
-              >
-                Contact Gates
-              </p>
-            </div>
-            <div className="flex items-center">
               <div className="w-3 h-3 bg-green-500 rounded mr-2"></div>
-              <p
-                className={`${
+              <span
+                className={
                   theme === "light" ? "text-gray-900" : "text-slate-100"
-                }`}
+                }
               >
-                Remote Stands
-              </p>
+                Available
+              </span>
             </div>
             <div className="flex items-center">
-              <div className="w-3 h-3 bg-red-500 rounded mr-2"></div>
-              <p
-                className={`${
+              <div className="w-3 h-3 bg-blue-500 rounded mr-2"></div>
+              <span
+                className={
                   theme === "light" ? "text-gray-900" : "text-slate-100"
-                }`}
+                }
               >
-                Service Areas
-              </p>
+                Occupied
+              </span>
+            </div>
+            <div className="flex items-center">
+              <div className="w-3 h-3 bg-purple-500 rounded mr-2"></div>
+              <span
+                className={
+                  theme === "light" ? "text-gray-900" : "text-slate-100"
+                }
+              >
+                Maintenance
+              </span>
             </div>
             <div className="flex items-center">
               <div className="w-3 h-3 bg-yellow-500 rounded mr-2"></div>
-              <p
-                className={`${
+              <span
+                className={
                   theme === "light" ? "text-gray-900" : "text-slate-100"
-                }`}
+                }
               >
-                Taxiways
-              </p>
-            </div>
-            <div className="flex items-center">
-              <div className="w-3 h-3 bg-gray-500 rounded mr-2"></div>
-              <p
-                className={`${
-                  theme === "light" ? "text-gray-900" : "text-slate-100"
-                }`}
-              >
-                Runway
-              </p>
+                Turnaround
+              </span>
             </div>
           </div>
           <div
@@ -266,7 +283,7 @@ const MapView = ({ selectedGate }: { selectedGate: GateData | null }) => {
                 theme === "light" ? "text-gray-900" : "text-slate-100"
               }`}
             >
-              5
+              {totalStands}
             </span>
           </div>
           <div
@@ -291,7 +308,7 @@ const MapView = ({ selectedGate }: { selectedGate: GateData | null }) => {
                 theme === "light" ? "text-gray-900" : "text-slate-100"
               }`}
             >
-              3
+              {occupiedStands}
             </span>
           </div>
           <div
@@ -299,7 +316,7 @@ const MapView = ({ selectedGate }: { selectedGate: GateData | null }) => {
               theme === "light" ? "text-gray-600" : "text-slate-400"
             }`}
           >
-            Total Aircraft
+            Occupied Stands
           </div>
         </div>
       </div>

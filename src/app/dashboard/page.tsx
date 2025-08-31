@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   TrendingUp,
   AlertTriangle,
@@ -12,49 +12,67 @@ import ActiveResourceConflicts from "@/components/dashboard/ActiveResourceConfli
 import ResourceUtilization from "@/components/dashboard/ResourceUtilization";
 import CapacityPlanning from "@/components/dashboard/CapacityPlanning";
 import { useThemeStore } from "@/store/theme-store";
-
-const kpis = [
-  {
-    label: "Resource Utilization",
-    value: "87%",
-    change: null, // No change indicator shown in screenshot
-    changeType: null,
-    description: "Optimal efficiency",
-    icon: Gauge,
-    iconColor: "text-blue-600 dark:text-blue-400",
-  },
-  {
-    label: "Active Conflicts",
-    value: "3",
-    change: null,
-    changeType: null,
-    description: "2 resolved today",
-    icon: AlertTriangle,
-    iconColor: "text-red-600 dark:text-red-400",
-  },
-  {
-    label: "Capacity Score",
-    value: "92%",
-    change: null,
-    changeType: null,
-    description: "Above target",
-    icon: TrendingUp,
-    iconColor: "text-green-600 dark:text-green-400",
-  },
-  {
-    label: "Resource Availability",
-    value: "94%",
-    change: null,
-    changeType: null,
-    description: "156 of 166 active",
-    icon: CheckCircle,
-    iconColor: "text-blue-600 dark:text-blue-400",
-  },
-];
+import { generateKPIMetrics } from "@/mockData/dashboard/kpiMetrics";
 
 export default function DashboardPage() {
   const [timeRange, setTimeRange] = useState("today");
+  const [kpiData, setKpiData] = useState({
+    resourceUtilization: 87,
+    activeConflicts: 3,
+    capacityScore: 92,
+    resourceAvailability: 94,
+  });
   const { theme } = useThemeStore();
+
+  // Update KPI data every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setKpiData(generateKPIMetrics());
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const kpis = [
+    {
+      label: "Resource Utilization",
+      value: `${Math.round(kpiData.resourceUtilization)}%`,
+      change: null,
+      changeType: null,
+      description: "Optimal efficiency",
+      icon: Gauge,
+      iconColor: "text-blue-600 dark:text-blue-400",
+    },
+    {
+      label: "Active Conflicts",
+      value: `${kpiData.activeConflicts}`,
+      change: null,
+      changeType: null,
+      description: "2 resolved today",
+      icon: AlertTriangle,
+      iconColor: "text-red-600 dark:text-red-400",
+    },
+    {
+      label: "Capacity Score",
+      value: `${Math.round(kpiData.capacityScore)}%`,
+      change: null,
+      changeType: null,
+      description: "Above target",
+      icon: TrendingUp,
+      iconColor: "text-green-600 dark:text-green-400",
+    },
+    {
+      label: "Resource Availability",
+      value: `${Math.round(kpiData.resourceAvailability)}%`,
+      change: null,
+      changeType: null,
+      description: `${Math.round(
+        (kpiData.resourceAvailability / 100) * 166
+      )} of 166 active`,
+      icon: CheckCircle,
+      iconColor: "text-blue-600 dark:text-blue-400",
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors">
@@ -84,7 +102,6 @@ export default function DashboardPage() {
               <option value="month">This Month</option>
               <option value="custom">Custom</option>
             </select>
-            {/* Custom arrow */}
             <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
               <svg
                 className="w-4 h-4 text-gray-400"
@@ -110,7 +127,7 @@ export default function DashboardPage() {
           {kpis.map((kpi, index) => (
             <div
               key={index}
-              className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-6 shadow-sm flex justify-between transition-colors"
+              className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-6 shadow-sm flex justify-between transition-colors transform hover:scale-105 transition-transform duration-200"
             >
               <div className="flex items-center justify-between">
                 <div className="flex-1">
@@ -142,8 +159,6 @@ export default function DashboardPage() {
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <ActiveResourceConflicts />
-
-          {/* Resource Status Chart */}
           <ResourceUtilization />
         </div>
 

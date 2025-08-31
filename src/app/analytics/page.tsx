@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-
+import { useState, useEffect } from "react";
 import {
   TrendingUp,
   TrendingDown,
@@ -15,43 +14,78 @@ import TurnaroundPerformance from "@/components/analytics/TurnaroundPerformance"
 import ResourceUtilization from "@/components/analytics/ResourceUtilization";
 import ResourceConflicts from "@/components/analytics/ResourceConflicts";
 import { useThemeStore } from "@/store/theme-store";
+import {
+  generateKPIMetrics,
+  type KPIMetric,
+} from "@/mockData/analytics/kpiMetrics";
+
+interface KPICard {
+  label: string;
+  value: string;
+  change: number;
+  changeType: "positive" | "negative";
+  icon: React.ComponentType<{ className?: string }>;
+  iconColor: string;
+  description?: string;
+}
 
 export default function AnalyticsPage() {
   const { theme } = useThemeStore();
-  const [timeRange, setTimeRange] = useState("today");
-  // const [selectedMetric, setSelectedMetric] = useState("utilization");
-  const [activeTab, setActiveTab] = useState("turnaround");
+  const [timeRange, setTimeRange] = useState<string>("today");
+  const [activeTab, setActiveTab] = useState<string>("turnaround");
+  const [kpiData, setKpiData] = useState<KPIMetric>({
+    resourceUtilization: 41,
+    assignmentSuccessRate: 35,
+    avgTurnaroundTime: 149,
+    activeResources: 51,
+    resourceUtilizationChange: 3.2,
+    assignmentSuccessRateChange: 1.8,
+    avgTurnaroundTimeChange: -5,
+    activeResourcesChange: 2,
+  });
 
-  const kpis = [
+  useEffect(() => {
+    // Update KPI data every 3 seconds
+    const interval = setInterval(() => {
+      setKpiData(generateKPIMetrics());
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const kpis: KPICard[] = [
     {
       label: "Resource Utilization",
-      value: "41%",
-      change: 3.2,
-      changeType: "positive" as const,
+      value: `${Math.round(kpiData.resourceUtilization)}%`,
+      change: kpiData.resourceUtilizationChange,
+      changeType:
+        kpiData.resourceUtilizationChange >= 0 ? "positive" : "negative",
       icon: Gauge,
       iconColor: theme === "light" ? "text-blue-600" : "text-blue-400",
     },
     {
       label: "Assignment Success Rate",
-      value: "35%",
-      change: 1.8,
-      changeType: "positive" as const,
+      value: `${Math.round(kpiData.assignmentSuccessRate)}%`,
+      change: kpiData.assignmentSuccessRateChange,
+      changeType:
+        kpiData.assignmentSuccessRateChange >= 0 ? "positive" : "negative",
       icon: CheckCircle,
       iconColor: theme === "light" ? "text-green-600" : "text-green-400",
     },
     {
       label: "Avg. Turnaround Time",
-      value: "149 min",
-      change: -5,
-      changeType: "positive" as const,
+      value: `${Math.round(kpiData.avgTurnaroundTime)} min`,
+      change: kpiData.avgTurnaroundTimeChange,
+      changeType:
+        kpiData.avgTurnaroundTimeChange <= 0 ? "positive" : "negative",
       icon: Clock,
       iconColor: theme === "light" ? "text-green-600" : "text-green-400",
     },
     {
       label: "Active Resources",
-      value: "51",
-      change: 2,
-      changeType: "negative" as const,
+      value: `${Math.round(kpiData.activeResources)}`,
+      change: kpiData.activeResourcesChange,
+      changeType: kpiData.activeResourcesChange >= 0 ? "positive" : "negative",
       description: "2 delayed",
       icon: Zap,
       iconColor: theme === "light" ? "text-orange-600" : "text-orange-400",
@@ -112,7 +146,6 @@ export default function AnalyticsPage() {
                 <option value="quarter">This Quarter</option>
               </select>
 
-              {/* Custom Arrow */}
               <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
                 <svg
                   className={`w-4 h-4 ${
@@ -156,7 +189,7 @@ export default function AnalyticsPage() {
           {kpis.map((kpi, index) => (
             <div
               key={index}
-              className={`rounded-lg border p-6 shadow-sm transition-colors ${
+              className={`rounded-lg border p-6 shadow-sm transition-all duration-300 hover:scale-105 ${
                 theme === "light"
                   ? "bg-white border-slate-200"
                   : "bg-slate-800 border-slate-700"
@@ -192,7 +225,7 @@ export default function AnalyticsPage() {
                       }`}
                     >
                       {kpi.change > 0 ? "+" : ""}
-                      {kpi.change}%
+                      {kpi.change.toFixed(1)}%
                     </span>
                   </div>
                 </div>
@@ -237,9 +270,7 @@ export default function AnalyticsPage() {
             }`}
           >
             {activeTab === "turnaround" && <TurnaroundPerformance />}
-
             {activeTab === "utilization" && <ResourceUtilization />}
-
             {activeTab === "conflicts" && <ResourceConflicts />}
           </div>
         </div>

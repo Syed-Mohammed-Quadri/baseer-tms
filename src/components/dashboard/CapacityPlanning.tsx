@@ -1,8 +1,68 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useThemeStore } from "@/store/theme-store";
+import {
+  generateCapacityPlanning,
+  type Capacity,
+} from "@/mockData/dashboard/capacityPlanning";
 
-const CapacityPlanning = () => {
+interface StatusConfig {
+  label: string;
+  className: string;
+  forecastColor: string;
+  forecastTextColor: string;
+}
+
+const CapacityPlanning: React.FC = () => {
   const { theme } = useThemeStore();
+  const [capacities, setCapacities] = useState<Capacity[]>([]);
+
+  useEffect(() => {
+    // Initial load
+    setCapacities(generateCapacityPlanning());
+
+    // Update every 5 seconds
+    const interval = setInterval(() => {
+      setCapacities(generateCapacityPlanning());
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const getStatusConfig = (status: Capacity["status"]): StatusConfig => {
+    const statusMap: Record<Capacity["status"], StatusConfig> = {
+      near_capacity: {
+        label: "Near Capacity",
+        className:
+          theme === "light"
+            ? "bg-red-100 text-red-800"
+            : "bg-red-900/30 text-red-300",
+        forecastColor: theme === "light" ? "bg-red-500" : "bg-red-400",
+        forecastTextColor: theme === "light" ? "text-red-600" : "text-red-400",
+      },
+      optimal: {
+        label: "Optimal",
+        className:
+          theme === "light"
+            ? "bg-green-100 text-green-800"
+            : "bg-green-900/30 text-green-300",
+        forecastColor: theme === "light" ? "bg-green-500" : "bg-green-400",
+        forecastTextColor:
+          theme === "light" ? "text-green-600" : "text-green-400",
+      },
+      monitor: {
+        label: "Monitor",
+        className:
+          theme === "light"
+            ? "bg-blue-100 text-blue-800"
+            : "bg-blue-900/30 text-blue-300",
+        forecastColor: theme === "light" ? "bg-orange-500" : "bg-orange-400",
+        forecastTextColor:
+          theme === "light" ? "text-orange-600" : "text-orange-400",
+      },
+    };
+
+    return statusMap[status];
+  };
 
   return (
     <div
@@ -36,373 +96,95 @@ const CapacityPlanning = () => {
       </h3>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        {/* Terminal A Gates */}
-        <div
-          className={`rounded-lg p-4 transition-colors ${
-            theme === "light" ? "bg-slate-50" : "bg-slate-700"
-          }`}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h4
-              className={`text-sm font-medium transition-colors ${
-                theme === "light" ? "text-slate-900" : "text-slate-100"
-              }`}
-            >
-              Terminal A Gates
-            </h4>
-            <span
-              className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                theme === "light"
-                  ? "bg-red-100 text-red-800"
-                  : "bg-red-900/30 text-red-300"
-              }`}
-            >
-              Near Capacity
-            </span>
-          </div>
+        {capacities.map((capacity: Capacity) => {
+          const statusConfig = getStatusConfig(capacity.status);
 
-          <div className="space-y-3">
-            {/* Current */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span
-                  className={`text-xs transition-colors ${
-                    theme === "light" ? "text-slate-600" : "text-slate-400"
-                  }`}
-                >
-                  Current
-                </span>
-                <span
-                  className={`text-sm font-semibold transition-colors ${
+          return (
+            <div
+              key={capacity.id}
+              className={`rounded-lg p-4 transition-all duration-300 hover:scale-105 ${
+                theme === "light" ? "bg-slate-50" : "bg-slate-700"
+              }`}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h4
+                  className={`text-sm font-medium transition-colors ${
                     theme === "light" ? "text-slate-900" : "text-slate-100"
                   }`}
                 >
-                  85%
+                  {capacity.name}
+                </h4>
+                <span
+                  className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${statusConfig.className}`}
+                >
+                  {statusConfig.label}
                 </span>
               </div>
-              <div
-                className={`w-full rounded-full h-2 transition-colors ${
-                  theme === "light" ? "bg-slate-200" : "bg-slate-600"
-                }`}
-              >
-                <div
-                  className={`h-2 rounded-full transition-colors ${
-                    theme === "light" ? "bg-slate-800" : "bg-slate-300"
-                  }`}
-                  style={{ width: "85%" }}
-                ></div>
+
+              <div className="space-y-3">
+                {/* Current */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span
+                      className={`text-xs transition-colors ${
+                        theme === "light" ? "text-slate-600" : "text-slate-400"
+                      }`}
+                    >
+                      Current
+                    </span>
+                    <span
+                      className={`text-sm font-semibold transition-colors ${
+                        theme === "light" ? "text-slate-900" : "text-slate-100"
+                      }`}
+                    >
+                      {capacity.current}%
+                    </span>
+                  </div>
+                  <div
+                    className={`w-full rounded-full h-2 transition-colors ${
+                      theme === "light" ? "bg-slate-200" : "bg-slate-600"
+                    }`}
+                  >
+                    <div
+                      className={`h-2 rounded-full transition-all duration-1000 ease-out ${
+                        theme === "light" ? "bg-slate-800" : "bg-slate-300"
+                      }`}
+                      style={{ width: `${capacity.current}%` }}
+                    ></div>
+                  </div>
+                </div>
+
+                {/* Forecast */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span
+                      className={`text-xs transition-colors ${
+                        theme === "light" ? "text-slate-600" : "text-slate-400"
+                      }`}
+                    >
+                      Forecast
+                    </span>
+                    <span
+                      className={`text-sm font-semibold transition-colors ${statusConfig.forecastTextColor}`}
+                    >
+                      {capacity.forecast}%
+                    </span>
+                  </div>
+                  <div
+                    className={`w-full rounded-full h-2 transition-colors ${
+                      theme === "light" ? "bg-slate-200" : "bg-slate-600"
+                    }`}
+                  >
+                    <div
+                      className={`h-2 rounded-full transition-all duration-1000 ease-out ${statusConfig.forecastColor}`}
+                      style={{ width: `${capacity.forecast}%` }}
+                    ></div>
+                  </div>
+                </div>
               </div>
             </div>
-
-            {/* Forecast */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span
-                  className={`text-xs transition-colors ${
-                    theme === "light" ? "text-slate-600" : "text-slate-400"
-                  }`}
-                >
-                  Forecast
-                </span>
-                <span
-                  className={`text-sm font-semibold transition-colors ${
-                    theme === "light" ? "text-red-600" : "text-red-400"
-                  }`}
-                >
-                  92%
-                </span>
-              </div>
-              <div
-                className={`w-full rounded-full h-2 transition-colors ${
-                  theme === "light" ? "bg-slate-200" : "bg-slate-600"
-                }`}
-              >
-                <div
-                  className={`h-2 rounded-full transition-colors ${
-                    theme === "light" ? "bg-red-500" : "bg-red-400"
-                  }`}
-                  style={{ width: "92%" }}
-                ></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Ground Crew */}
-        <div
-          className={`rounded-lg p-4 transition-colors ${
-            theme === "light" ? "bg-slate-50" : "bg-slate-700"
-          }`}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h4
-              className={`text-sm font-medium transition-colors ${
-                theme === "light" ? "text-slate-900" : "text-slate-100"
-              }`}
-            >
-              Ground Crew
-            </h4>
-            <span
-              className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                theme === "light"
-                  ? "bg-green-100 text-green-800"
-                  : "bg-green-900/30 text-green-300"
-              }`}
-            >
-              Optimal
-            </span>
-          </div>
-
-          <div className="space-y-3">
-            {/* Current */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span
-                  className={`text-xs transition-colors ${
-                    theme === "light" ? "text-slate-600" : "text-slate-400"
-                  }`}
-                >
-                  Current
-                </span>
-                <span
-                  className={`text-sm font-semibold transition-colors ${
-                    theme === "light" ? "text-slate-900" : "text-slate-100"
-                  }`}
-                >
-                  91%
-                </span>
-              </div>
-              <div
-                className={`w-full rounded-full h-2 transition-colors ${
-                  theme === "light" ? "bg-slate-200" : "bg-slate-600"
-                }`}
-              >
-                <div
-                  className={`h-2 rounded-full transition-colors ${
-                    theme === "light" ? "bg-slate-800" : "bg-slate-300"
-                  }`}
-                  style={{ width: "91%" }}
-                ></div>
-              </div>
-            </div>
-
-            {/* Forecast */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span
-                  className={`text-xs transition-colors ${
-                    theme === "light" ? "text-slate-600" : "text-slate-400"
-                  }`}
-                >
-                  Forecast
-                </span>
-                <span
-                  className={`text-sm font-semibold transition-colors ${
-                    theme === "light" ? "text-green-600" : "text-green-400"
-                  }`}
-                >
-                  87%
-                </span>
-              </div>
-              <div
-                className={`w-full rounded-full h-2 transition-colors ${
-                  theme === "light" ? "bg-slate-200" : "bg-slate-600"
-                }`}
-              >
-                <div
-                  className={`h-2 rounded-full transition-colors ${
-                    theme === "light" ? "bg-green-500" : "bg-green-400"
-                  }`}
-                  style={{ width: "87%" }}
-                ></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* GSE Equipment */}
-        <div
-          className={`rounded-lg p-4 transition-colors ${
-            theme === "light" ? "bg-slate-50" : "bg-slate-700"
-          }`}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h4
-              className={`text-sm font-medium transition-colors ${
-                theme === "light" ? "text-slate-900" : "text-slate-100"
-              }`}
-            >
-              GSE Equipment
-            </h4>
-            <span
-              className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                theme === "light"
-                  ? "bg-blue-100 text-blue-800"
-                  : "bg-blue-900/30 text-blue-300"
-              }`}
-            >
-              Monitor
-            </span>
-          </div>
-
-          <div className="space-y-3">
-            {/* Current */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span
-                  className={`text-xs transition-colors ${
-                    theme === "light" ? "text-slate-600" : "text-slate-400"
-                  }`}
-                >
-                  Current
-                </span>
-                <span
-                  className={`text-sm font-semibold transition-colors ${
-                    theme === "light" ? "text-slate-900" : "text-slate-100"
-                  }`}
-                >
-                  91%
-                </span>
-              </div>
-              <div
-                className={`w-full rounded-full h-2 transition-colors ${
-                  theme === "light" ? "bg-slate-200" : "bg-slate-600"
-                }`}
-              >
-                <div
-                  className={`h-2 rounded-full transition-colors ${
-                    theme === "light" ? "bg-slate-800" : "bg-slate-300"
-                  }`}
-                  style={{ width: "91%" }}
-                ></div>
-              </div>
-            </div>
-
-            {/* Forecast */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span
-                  className={`text-xs transition-colors ${
-                    theme === "light" ? "text-slate-600" : "text-slate-400"
-                  }`}
-                >
-                  Forecast
-                </span>
-                <span
-                  className={`text-sm font-semibold transition-colors ${
-                    theme === "light" ? "text-orange-600" : "text-orange-400"
-                  }`}
-                >
-                  94%
-                </span>
-              </div>
-              <div
-                className={`w-full rounded-full h-2 transition-colors ${
-                  theme === "light" ? "bg-slate-200" : "bg-slate-600"
-                }`}
-              >
-                <div
-                  className={`h-2 rounded-full transition-colors ${
-                    theme === "light" ? "bg-orange-500" : "bg-orange-400"
-                  }`}
-                  style={{ width: "94%" }}
-                ></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Baggage Systems */}
-        <div
-          className={`rounded-lg p-4 transition-colors ${
-            theme === "light" ? "bg-slate-50" : "bg-slate-700"
-          }`}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h4
-              className={`text-sm font-medium transition-colors ${
-                theme === "light" ? "text-slate-900" : "text-slate-100"
-              }`}
-            >
-              Baggage Systems
-            </h4>
-            <span
-              className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                theme === "light"
-                  ? "bg-green-100 text-green-800"
-                  : "bg-green-900/30 text-green-300"
-              }`}
-            >
-              Optimal
-            </span>
-          </div>
-
-          <div className="space-y-3">
-            {/* Current */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span
-                  className={`text-xs transition-colors ${
-                    theme === "light" ? "text-slate-600" : "text-slate-400"
-                  }`}
-                >
-                  Current
-                </span>
-                <span
-                  className={`text-sm font-semibold transition-colors ${
-                    theme === "light" ? "text-slate-900" : "text-slate-100"
-                  }`}
-                >
-                  78%
-                </span>
-              </div>
-              <div
-                className={`w-full rounded-full h-2 transition-colors ${
-                  theme === "light" ? "bg-slate-200" : "bg-slate-600"
-                }`}
-              >
-                <div
-                  className={`h-2 rounded-full transition-colors ${
-                    theme === "light" ? "bg-slate-800" : "bg-slate-300"
-                  }`}
-                  style={{ width: "78%" }}
-                ></div>
-              </div>
-            </div>
-
-            {/* Forecast */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span
-                  className={`text-xs transition-colors ${
-                    theme === "light" ? "text-slate-600" : "text-slate-400"
-                  }`}
-                >
-                  Forecast
-                </span>
-                <span
-                  className={`text-sm font-semibold transition-colors ${
-                    theme === "light" ? "text-green-600" : "text-green-400"
-                  }`}
-                >
-                  82%
-                </span>
-              </div>
-              <div
-                className={`w-full rounded-full h-2 transition-colors ${
-                  theme === "light" ? "bg-slate-200" : "bg-slate-600"
-                }`}
-              >
-                <div
-                  className={`h-2 rounded-full transition-colors ${
-                    theme === "light" ? "bg-green-500" : "bg-green-400"
-                  }`}
-                  style={{ width: "82%" }}
-                ></div>
-              </div>
-            </div>
-          </div>
-        </div>
+          );
+        })}
       </div>
     </div>
   );
